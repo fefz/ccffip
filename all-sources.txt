@@ -28,7 +28,6 @@ https://raw.githubusercontent.com/fefz/ccffip/main/tg_shared_nrt.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/tg_shared_sin.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/tg_shared_tpe.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/vh_hk.txt
-https://raw.githubusercontent.com/fefz/ccffip/main/xtom-sg.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_gen2.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_jp.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_sg.txt
@@ -38,7 +37,6 @@ https://raw.githubusercontent.com/fefz/ccffip/main/ali_ICN.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_KIX.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_MNL.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_SIN.txt
-https://raw.githubusercontent.com/fefz/ccffip/main/bytevirt_HKG.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/bytevirt_KIX.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/bytevirt_NRT.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/bytevirt_SIN.txt
@@ -55,3 +53,16 @@ https://raw.githubusercontent.com/fefz/ccffip/main/xtom_HKG.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_KIX.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/zouter_HKG.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/zouter_NRT.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/ali_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/aws_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/cm_sg_1121.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/df_sg_11_11.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/evoxt.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/evoxt2.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/gm_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/jk_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/nb_tw.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/tx_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/wave_hk.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/wave_tw.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/xtom_jptxt

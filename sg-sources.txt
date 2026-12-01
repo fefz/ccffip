@@ -1,4 +1,3 @@
-https://raw.githubusercontent.com/fefz/ccffip/main/xtom-sg.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_sg.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/datawv_sg.txt
 
@@ -11,3 +10,13 @@ https://raw.githubusercontent.com/fefz/ccffip/main/bytevirt_SIN.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/digitalocean_SIN.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/evoxt_SIN.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/isif_SIN.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/ali_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/aws_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/cm_sg_1121.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/df_sg_11_11.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/evoxt.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/evoxt2.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/gm_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/jk_sg.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/nb_tw.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/tx_sg.txt

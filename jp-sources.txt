@@ -18,3 +18,5 @@ https://raw.githubusercontent.com/fefz/ccffip/main/evoxt_NRT.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/isif_NRT.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_KIX.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/zouter_NRT.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/evoxt.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/xtom_jptxt
