@@ -1,0 +1,597 @@
+diff --git a/combined_refactor/cli.go b/combined_refactor/cli.go
+index 27445a4..42e9221 100644
+--- a/combined_refactor/cli.go
++++ b/combined_refactor/cli.go
+@@ -179,6 +179,7 @@ var (
+ 		{name: "nocolor", description: "禁用颜色输出（cmd 等不支持 ANSI 的终端可开启避免乱码）", defaultValue: "false"},
+ 		{name: "url", description: "测速下载地址；auto 表示由后端自动选择内置测速源", defaultValue: autoSpeedURLValue},
+ 		{name: "dns", description: "自定义 DNS 服务器，例如 1.1.1.1 或 223.5.5.5,8.8.8.8；默认系统 DNS 优先，失败回退内置 DNS；显式设置时强制使用指定 DNS", defaultValue: defaultDNSServers},
++		{name: "proxy", description: "上游 SOCKS5 或 HTTP CONNECT 代理地址；也可使用 CFDATA_PROXY", defaultValue: ""},
+ 		{name: "debug", description: "调试输出等级：error、all；true 等同 error", defaultValue: "false"},
+ 		{name: "compactipv4", description: "精简本地 IPv4 地址库：按 /24 子网测 TCP:80 连通性并覆盖 ips-v4.txt", defaultValue: "false"},
+ 		{name: "config", description: "CLI 配置文件路径，不存在时在二进制目录自动生成模板", defaultValue: "二进制目录/cfdata-config.json"},
+@@ -1019,6 +1020,7 @@ func handleCLIMessage(cfg *cliConfig, session *appSession, msgType string, data
+ 		session.nsbMutex.Lock()
+ 		session.nsbHeaders = append([]string(nil), payload.Headers...)
+ 		session.nsbRows = append([][]string(nil), payload.Rows...)
++		session.nsbCompletePayload = &payload
+ 		session.nsbMutex.Unlock()
+ 		fmt.Printf("%s[nsb-output]%s %s (%d rows)\n", ansiGreen, ansiReset, payload.File, len(payload.Rows))
+ 		if payload.Status == "failed" {
+@@ -1196,22 +1198,33 @@ func runNSBCLI(cfg *cliConfig) error {
+ 	}
+ 
+ 	session := newCLISession(cfg)
+-	if err := session.runTaskSync(func(ctx context.Context, session *appSession) {
++	taskErr := session.runTaskSync(func(ctx context.Context, session *appSession) {
+ 		scanMode := cfg.scanMode
+ 		if scanMode == "" {
+ 			scanMode = scanModeTCPing
+ 		}
+ 		runNSBTask(ctx, session, inputName, content, cfg.outFile, cfg.threads, cfg.nsbFallbackPort, cfg.speedTest, speedTestURL, cfg.enableTLS, cfg.delay, cfg.resultLimit, cfg.nsbDC, cfg.nsbSpeedMin, cfg.nsbSpeedLimit, cfg.compactNSB, scanMode)
+-	}); err != nil {
+-		return cliTaskError(err)
++	})
++	if taskErr != nil {
++		fmt.Printf("%s[nsb]%s 任务未产生达标结果，继续保留已完成测速结果: %v\n", ansiYellow, ansiReset, taskErr)
++	}
++	if strings.EqualFold(cfg.export.Format, "txt") {
++		fmt.Printf("%s[nsb]%s 已保留任务原生 TXT 结果，不执行二次导出\n", ansiGreen, ansiReset)
++		return nil
+ 	}
+ 	session.nsbMutex.Lock()
++	payload := session.nsbCompletePayload
+ 	rows := nsbPayloadRows(session.nsbHeaders, session.nsbRows)
++	if payload != nil && payload.QualifiedCount == 0 {
++		rows = nsbPayloadRows(payload.Headers, payload.Rows)
++	}
+ 	session.nsbMutex.Unlock()
+ 	rows = filterCLIResultRowsByIPType(rows, cfg.nsbIPType)
+-	rows = filterCLIResultRowsByQualification(rows, cfg.nsbQualified, cfg.speedTest > 0 && cfg.nsbSpeedLimit > 0, cfg.nsbSpeedMin)
++	if payload == nil || payload.QualifiedCount > 0 {
++		rows = filterCLIResultRowsByQualification(rows, cfg.nsbQualified, cfg.speedTest > 0 && cfg.nsbSpeedLimit > 0, cfg.nsbSpeedMin)
++	}
+ 	if len(rows) == 0 {
+-		fmt.Printf("%s[nsb]%s 没有符合导出条件的结果\n", ansiYellow, ansiReset)
++		fmt.Printf("%s[nsb]%s 没有可导出的测速结果\n", ansiYellow, ansiReset)
+ 		return nil
+ 	}
+ 	return writeCLIExportAndMaybeUpload(cfg, rows, "nsb")
+diff --git a/combined_refactor/dns.go b/combined_refactor/dns.go
+index c368853..21f22a2 100644
+--- a/combined_refactor/dns.go
++++ b/combined_refactor/dns.go
+@@ -17,15 +17,18 @@ func initCustomResolver() {
+ 	customResolver = &net.Resolver{
+ 		PreferGo: true,
+ 		Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
++			if activeProxy != nil {
++				// SOCKS5/HTTP CONNECT carry TCP only; DNS-over-TCP keeps DNS traffic on the proxy.
++				network = "tcp"
++			}
+ 			var errs []error
+ 			for _, server := range servers {
+-				dialer := net.Dialer{Timeout: 5 * time.Second}
+-				conn, err := dialer.DialContext(ctx, network, server)
++				conn, err := dialContextWithProxy(ctx, network, server, 5*time.Second)
+ 				if err == nil || network == "tcp" {
+ 					return conn, err
+ 				}
+ 				errs = append(errs, err)
+-				conn, err = dialer.DialContext(ctx, "tcp", server)
++				conn, err = dialContextWithProxy(ctx, "tcp", server, 5*time.Second)
+ 				if err == nil {
+ 					return conn, nil
+ 				}
+@@ -65,6 +68,9 @@ func dialContext(ctx context.Context, network, addr string) (net.Conn, error) {
+ }
+ 
+ func dialContextWithTimeout(ctx context.Context, network, addr string, timeout time.Duration) (net.Conn, error) {
++	if activeProxy != nil {
++		return dialContextWithProxy(ctx, network, addr, timeout)
++	}
+ 	dialer := net.Dialer{Timeout: 30 * time.Second}
+ 	if timeout > 0 {
+ 		dialer.Timeout = timeout
+diff --git a/combined_refactor/go.sum b/combined_refactor/go.sum
+index 188100f..5b860e9 100644
+--- a/combined_refactor/go.sum
++++ b/combined_refactor/go.sum
+@@ -1,6 +1,14 @@
++github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
++github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+ github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
+ github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
+ github.com/oschwald/maxminddb-golang v1.13.1 h1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=
+ github.com/oschwald/maxminddb-golang v1.13.1/go.mod h1:K4pgV9N/GcK694KSTmVSDTODk4IsCNThNdTmnaBZ/F8=
++github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
++github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
++github.com/stretchr/testify v1.9.0 h1:HtqpIVDClZ4nwg75+f6Lvsy/wHu+3BoSGCbBAcpTsTg=
++github.com/stretchr/testify v1.9.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf8C91i36aY=
+ golang.org/x/sys v0.21.0 h1:rF+pYz3DAGSQAxAu1CbC7catZg4ebC4UIeIhKxBZvws=
+ golang.org/x/sys v0.21.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=
++gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
++gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
+diff --git a/combined_refactor/main.go b/combined_refactor/main.go
+index ab378d9..2ad619f 100644
+--- a/combined_refactor/main.go
++++ b/combined_refactor/main.go
+@@ -151,11 +151,16 @@ func main() {
+ 	flag.StringVar(&speedTestURL, "url", autoSpeedURLValue, "测速下载地址；auto 表示由后端自动选择内置测速源")
+ 	flag.BoolVar(&skipGeoCheck, "skipgeo", false, "跳过地区/代理环境验证")
+ 	flag.StringVar(&customDNSServer, "dns", defaultDNSServers, "自定义 DNS 服务器，例如 223.5.5.5、8.8.8.8:53 或逗号分隔多个；默认系统 DNS 优先、失败回退到该内置 DNS，显式提供时强制使用指定 DNS")
++	flag.StringVar(&proxyURL, "proxy", "", "上游代理地址：socks5://[user:pass@]host:port、http://[user:pass@]host:port；也可使用 CFDATA_PROXY")
+ 	flag.Var(debugFlagValue{}, "debug", "开启调试输出等级：error、all；也兼容 true/false，-debug 默认为 error")
+ 	flag.StringVar(&webUser, "user", "", "Web 认证用户名（不设置则不启用认证）")
+ 	flag.StringVar(&webPassword, "password", "", "Web 认证密码（需同时设置 -user）")
+ 	flag.IntVar(&webSessionMinutes, "session", 720, "Web 登录会话有效期（分钟）")
+ 	flag.Parse()
++	if err := configureProxy(proxyURL); err != nil {
++		fmt.Printf("代理配置失败: %v\n", err)
++		return
++	}
+ 	if debugMode && flag.NArg() > 0 {
+ 		for _, arg := range flag.Args() {
+ 			if normalizeDebugLevel(arg) == "all" {
+diff --git a/combined_refactor/storage.go b/combined_refactor/storage.go
+index c6030c6..6115798 100644
+--- a/combined_refactor/storage.go
++++ b/combined_refactor/storage.go
+@@ -18,6 +18,7 @@ var upstreamHTTPClient = &http.Client{Timeout: 20 * time.Second}
+ func configureHTTPClients() {
+ 	initCustomResolver()
+ 	transport := http.DefaultTransport.(*http.Transport).Clone()
++	transport.Proxy = nil
+ 	transport.DialContext = dialContext
+ 	transport.TLSClientConfig = tlsConfigWithRootCAs("")
+ 	upstreamHTTPClient.Transport = wrapDebugTransport("upstream", transport)
+diff --git a/combined_refactor/tasks_compact.go b/combined_refactor/tasks_compact.go
+index 16d44d8..88641fe 100644
+--- a/combined_refactor/tasks_compact.go
++++ b/combined_refactor/tasks_compact.go
+@@ -232,8 +232,7 @@ func scanCompactIPv4(ctx context.Context, session *appSession, ipList []string,
+ 			return
+ 		default:
+ 		}
+-		dialer := &net.Dialer{Timeout: compactIPv4ConnectTimeout}
+-		conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(compactIPv4Port)))
++		conn, err := dialContextWithTimeout(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(compactIPv4Port)), compactIPv4ConnectTimeout)
+ 		if err != nil {
+ 			return
+ 		}
+diff --git a/combined_refactor/tasks_nsb.go b/combined_refactor/tasks_nsb.go
+index 0ca867f..d68b078 100644
+--- a/combined_refactor/tasks_nsb.go
++++ b/combined_refactor/tasks_nsb.go
+@@ -30,7 +30,7 @@ func resolveHostToIPs(ctx context.Context, host string, maxIPs int) ([]string, e
+ 		return []string{addr.String()}, nil
+ 	}
+ 	var resolver *net.Resolver
+-	if customResolver != nil && customDNSForced {
++	if customResolver != nil && (customDNSForced || activeProxy != nil) {
+ 		resolver = customResolver
+ 	} else {
+ 		resolver = net.DefaultResolver
+@@ -844,6 +844,12 @@ func runNSBTask(ctx context.Context, session *appSession, fileName, fileContent,
+ 		session.sendWSMessage("error", "导出 CSV 失败: "+err.Error())
+ 		return
+ 	}
++	if strings.HasSuffix(strings.ToLower(outFile), ".txt") {
++		if err := writeNSBText(outFile, nsbResults, speedTest); err != nil {
++			session.sendWSMessage("error", "导出 TXT 失败: "+err.Error())
++			return
++		}
++	}
+ 	if wasCanceled || ctx.Err() != nil {
+ 		session.sendWSMessage("nsb_csv_ready", map[string]interface{}{"file": outFile, "status": completionStatus, "message": completionMessage, "rows": len(nsbResults), "qualifiedCount": qualifiedCount})
+ 	}
+@@ -1104,6 +1110,31 @@ func scanModeLabel(scanMode string) string {
+ 	return "TCPing"
+ }
+ 
++func writeNSBText(outFile string, results []iptestResult, speedTest int) error {
++	outFile = safeFilename(outFile)
++	file, err := os.Create(outFile)
++	if err != nil {
++		return err
++	}
++	defer file.Close()
++	for _, res := range results {
++		speed := "未测速"
++		if speedTest > 0 {
++			speed = strings.TrimSpace(res.speedText)
++			if speed == "" && res.speedTested {
++				speed = fmt.Sprintf("%.2fMB/s", res.downloadSpeed/1024)
++			}
++		}
++		if speed == "" {
++			speed = "未测速"
++		}
++		if _, err := fmt.Fprintf(file, "%s:%d#%s-%s\n", res.ipAddr, res.port, speed, res.dataCenter); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ func writeNSBCSV(outFile string, results []iptestResult, speedTest int, compact bool, scanMode string) error {
+ 	outFile = safeFilename(outFile)
+ 	file, err := os.Create(outFile)
+diff --git a/combined_refactor/tasks_official.go b/combined_refactor/tasks_official.go
+index fb349a4..1b2157b 100644
+--- a/combined_refactor/tasks_official.go
++++ b/combined_refactor/tasks_official.go
+@@ -14,9 +14,8 @@ import (
+ )
+ 
+ func scanOfficialIP(ctx context.Context, ip string, port int, delay int) (*ScanResult, string, string) {
+-	dialer := &net.Dialer{Timeout: timeout}
+ 	start := time.Now()
+-	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
++	conn, err := dialContextWithTimeout(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)), timeout)
+ 	if err != nil {
+ 		return nil, "tcp_connect_failed", err.Error()
+ 	}
+@@ -97,9 +96,8 @@ func scanOfficialHTTP(ctx context.Context, ip string, port int, delay int) (*Sca
+ 	mul := latencyMultiplier(scanModeHTTPing, isTLSPort(port))
+ 	effectiveDelay := int(float64(delay) * mul)
+ 
+-	dialer := &net.Dialer{Timeout: timeout}
+ 	start := time.Now()
+-	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
++	conn, err := dialContextWithTimeout(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)), timeout)
+ 	if err != nil {
+ 		return nil, "tcp_connect_failed", err.Error()
+ 	}
+@@ -199,7 +197,6 @@ func testIPLatency(ctx context.Context, ip string, port int, delay int, scanMode
+ 	if delay <= 0 {
+ 		dialerTimeout = 3 * time.Second
+ 	}
+-	dialer := &net.Dialer{Timeout: dialerTimeout}
+ 	successCount := 0
+ 	failureCount := 0
+ 	lastFailure := ""
+@@ -223,7 +220,7 @@ func testIPLatency(ctx context.Context, ip string, port int, delay int, scanMode
+ 			}
+ 		} else {
+ 			start := time.Now()
+-			conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
++			conn, err := dialContextWithTimeout(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)), dialerTimeout)
+ 			if err != nil {
+ 				failureCount++
+ 				lastFailure = err.Error()
+@@ -268,8 +265,7 @@ func testIPLatency(ctx context.Context, ip string, port int, delay int, scanMode
+ }
+ 
+ func measureHTTPTTFB(ctx context.Context, ip string, port int, effectiveDelay int) (time.Duration, string) {
+-	dialer := &net.Dialer{Timeout: timeout}
+-	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
++	conn, err := dialContextWithTimeout(ctx, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)), timeout)
+ 	if err != nil {
+ 		return -1, err.Error()
+ 	}
+diff --git a/combined_refactor/tasks_speed.go b/combined_refactor/tasks_speed.go
+index d2487e6..d9a0b57 100644
+--- a/combined_refactor/tasks_speed.go
++++ b/combined_refactor/tasks_speed.go
+@@ -28,8 +28,7 @@ func runWindowedSpeedTest(ctx context.Context, ip string, port int, customURL st
+ 
+ 	transport := &http.Transport{
+ 		DialContext: func(c context.Context, network, addr string) (net.Conn, error) {
+-			dialer := &net.Dialer{Timeout: 5 * time.Second, Resolver: customResolver}
+-			return dialer.DialContext(c, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)))
++			return dialContextWithTimeout(c, "tcp", net.JoinHostPort(ip, strconv.Itoa(port)), 5*time.Second)
+ 		},
+ 		TLSHandshakeTimeout: 10 * time.Second,
+ 		TLSClientConfig:     tlsConfigWithRootCAs(parsedURL.Hostname()),
+diff --git a/combined_refactor/proxy.go b/combined_refactor/proxy.go
+new file mode 100644
+index 0000000..bd71d82
+--- /dev/null
++++ b/combined_refactor/proxy.go
+@@ -0,0 +1,262 @@
++package main
++
++import (
++	"bufio"
++	"context"
++	"crypto/tls"
++	"encoding/base64"
++	"encoding/binary"
++	"errors"
++	"fmt"
++	"io"
++	"net"
++	"net/http"
++	"net/url"
++	"os"
++	"strconv"
++	"strings"
++	"time"
++)
++
++type proxyScheme string
++
++const (
++	proxySOCKS5      proxyScheme = "socks5"
++	proxyHTTPConnect proxyScheme = "http-connect"
++)
++
++type proxyConfig struct {
++	scheme   proxyScheme
++	address  string
++	username string
++	password string
++	tls      bool
++}
++
++var activeProxy *proxyConfig
++var proxyURL string
++
++func parseProxyURL(raw string) (*proxyConfig, error) {
++	raw = strings.TrimSpace(raw)
++	if raw == "" {
++		return nil, nil
++	}
++	parsed, err := url.Parse(raw)
++	if err != nil {
++		return nil, fmt.Errorf("解析代理地址失败: %w", err)
++	}
++	if parsed.Host == "" {
++		return nil, fmt.Errorf("代理地址缺少主机和端口: %q", raw)
++	}
++	if parsed.Path != "" && parsed.Path != "/" || parsed.RawQuery != "" || parsed.Fragment != "" {
++		return nil, fmt.Errorf("代理地址不能包含路径、查询参数或片段: %q", raw)
++	}
++	scheme := strings.ToLower(parsed.Scheme)
++	cfg := &proxyConfig{address: parsed.Host}
++	switch scheme {
++	case "socks5", "socks5h":
++		cfg.scheme = proxySOCKS5
++	case "http":
++		cfg.scheme = proxyHTTPConnect
++	case "https":
++		cfg.scheme = proxyHTTPConnect
++		cfg.tls = true
++	default:
++		return nil, fmt.Errorf("不支持的代理协议 %q（支持 socks5/socks5h/http/https）", parsed.Scheme)
++	}
++	if parsed.User != nil {
++		cfg.username = parsed.User.Username()
++		cfg.password, _ = parsed.User.Password()
++	}
++	if _, _, err := net.SplitHostPort(cfg.address); err != nil {
++		return nil, fmt.Errorf("代理地址必须包含端口: %q", parsed.Host)
++	}
++	return cfg, nil
++}
++
++func configureProxy(raw string) error {
++	if strings.TrimSpace(raw) == "" {
++		raw = os.Getenv("CFDATA_PROXY")
++	}
++	cfg, err := parseProxyURL(raw)
++	if err != nil {
++		return err
++	}
++	activeProxy = cfg
++	return nil
++}
++
++func dialContextWithProxy(ctx context.Context, network, addr string, timeout time.Duration) (net.Conn, error) {
++	if activeProxy == nil {
++		dialer := net.Dialer{Timeout: timeout}
++		return dialer.DialContext(ctx, network, addr)
++	}
++	if network != "tcp" {
++		return nil, fmt.Errorf("代理模式暂不支持 %s 流量（SOCKS5/HTTP CONNECT 仅支持 TCP）", network)
++	}
++	dialer := net.Dialer{Timeout: timeout}
++	proxyConn, err := dialer.DialContext(ctx, "tcp", activeProxy.address)
++	if err != nil {
++		return nil, fmt.Errorf("连接代理 %s 失败: %w", activeProxy.address, err)
++	}
++	if deadline, ok := ctx.Deadline(); ok {
++		_ = proxyConn.SetDeadline(deadline)
++	}
++	var conn net.Conn = proxyConn
++	if activeProxy.tls {
++		tlsConn := tls.Client(proxyConn, &tls.Config{ServerName: proxyHost(activeProxy.address)})
++		if err := tlsConn.HandshakeContext(ctx); err != nil {
++			proxyConn.Close()
++			return nil, fmt.Errorf("代理 TLS 握手失败: %w", err)
++		}
++		conn = tlsConn
++	}
++	var err2 error
++	switch activeProxy.scheme {
++	case proxySOCKS5:
++		err2 = socks5Handshake(ctx, conn, addr, activeProxy.username, activeProxy.password)
++	case proxyHTTPConnect:
++		err2 = httpConnectHandshake(ctx, conn, addr, activeProxy.username, activeProxy.password)
++	default:
++		err2 = errors.New("未知代理协议")
++	}
++	if err2 != nil {
++		conn.Close()
++		return nil, err2
++	}
++	_ = conn.SetDeadline(time.Time{})
++	return conn, nil
++}
++
++func proxyHost(address string) string {
++	host, _, err := net.SplitHostPort(address)
++	if err == nil {
++		return strings.Trim(host, "[]")
++	}
++	return address
++}
++
++func socks5Handshake(ctx context.Context, conn net.Conn, target, username, password string) error {
++	methods := []byte{0x00}
++	if username != "" {
++		methods = append(methods, 0x02)
++	}
++	if _, err := conn.Write(append([]byte{0x05, byte(len(methods))}, methods...)); err != nil {
++		return err
++	}
++	resp := make([]byte, 2)
++	if _, err := io.ReadFull(conn, resp); err != nil {
++		return fmt.Errorf("SOCKS5 方法协商失败: %w", err)
++	}
++	if resp[0] != 0x05 || resp[1] == 0xff {
++		return errors.New("SOCKS5 代理不接受认证方法")
++	}
++	if resp[1] == 0x02 {
++		if len(username) > 255 || len(password) > 255 {
++			return errors.New("SOCKS5 用户名或密码过长")
++		}
++		msg := append([]byte{0x01, byte(len(username))}, []byte(username)...)
++		msg = append(msg, byte(len(password)))
++		msg = append(msg, []byte(password)...)
++		if _, err := conn.Write(msg); err != nil {
++			return err
++		}
++		auth := make([]byte, 2)
++		if _, err := io.ReadFull(conn, auth); err != nil {
++			return fmt.Errorf("SOCKS5 用户认证失败: %w", err)
++		}
++		if auth[1] != 0x00 {
++			return errors.New("SOCKS5 用户认证被拒绝")
++		}
++	} else if resp[1] != 0x00 {
++		return fmt.Errorf("SOCKS5 不支持认证方法 0x%02x", resp[1])
++	}
++	host, port, err := net.SplitHostPort(target)
++	if err != nil {
++		return fmt.Errorf("目标地址无效 %q: %w", target, err)
++	}
++	portNum, err := strconv.Atoi(port)
++	if err != nil || portNum < 1 || portNum > 65535 {
++		return fmt.Errorf("目标端口无效 %q", port)
++	}
++	request := []byte{0x05, 0x01, 0x00}
++	if ip := net.ParseIP(host); ip != nil {
++		if ip4 := ip.To4(); ip4 != nil {
++			request = append(request, 0x01)
++			request = append(request, ip4...)
++		} else {
++			request = append(request, 0x04)
++			request = append(request, ip.To16()...)
++		}
++	} else {
++		if len(host) > 255 {
++			return errors.New("SOCKS5 目标域名过长")
++		}
++		request = append(request, 0x03, byte(len(host)))
++		request = append(request, host...)
++	}
++	portBytes := make([]byte, 2)
++	binary.BigEndian.PutUint16(portBytes, uint16(portNum))
++	request = append(request, portBytes...)
++	if _, err := conn.Write(request); err != nil {
++		return err
++	}
++	header := make([]byte, 4)
++	if _, err := io.ReadFull(conn, header); err != nil {
++		return fmt.Errorf("SOCKS5 连接响应失败: %w", err)
++	}
++	if header[1] != 0x00 {
++		return fmt.Errorf("SOCKS5 连接被拒绝（状态 0x%02x）", header[1])
++	}
++	var n int
++	switch header[3] {
++	case 0x01:
++		n = 4
++	case 0x04:
++		n = 16
++	case 0x03:
++		length := []byte{0}
++		if _, err := io.ReadFull(conn, length); err != nil {
++			return err
++		}
++		n = int(length[0])
++	default:
++		return fmt.Errorf("SOCKS5 响应地址类型无效 0x%02x", header[3])
++	}
++	if _, err := io.CopyN(io.Discard, conn, int64(n+2)); err != nil {
++		return err
++	}
++	return nil
++}
++
++func httpConnectHandshake(ctx context.Context, conn net.Conn, target, username, password string) error {
++	hostHeader := target
++	extraHeaders := ""
++	if activeProxy != nil && strings.EqualFold(proxyHost(activeProxy.address), "cloudnproxy.baidu.com") {
++		hostHeader = "ascdn.baidu.com"
++		extraHeaders = "Proxy-Connection: Keep-Alive\r\n" +
++			"X-T5-Auth: 1951164069\r\n" +
++			"User-Agent: okhttp/3.11.0 SP-engine/2.71.0 Dalvik/2.1.0 (Linux; U; Android 9; HMA-AL00 Build/PQ3B.190801.002) baiduboxapp/13.33.0.11 (Baidu; P1 9)\r\n"
++	}
++	req := "CONNECT " + target + " HTTP/1.1\r\nHost: " + hostHeader + "\r\n" + extraHeaders
++	if username != "" {
++		req += "Proxy-Authorization: Basic " + basicAuth(username, password) + "\r\n"
++	}
++	req += "Connection: Keep-Alive\r\n\r\n"
++	if _, err := io.WriteString(conn, req); err != nil {
++		return err
++	}
++	response, err := http.ReadResponse(bufio.NewReader(conn), &http.Request{Method: http.MethodConnect})
++	if err != nil {
++		return fmt.Errorf("HTTP CONNECT 响应失败: %w", err)
++	}
++	response.Body.Close()
++	if response.StatusCode < 200 || response.StatusCode >= 300 {
++		return fmt.Errorf("HTTP CONNECT 被拒绝: %s", response.Status)
++	}
++	return nil
++}
++
++func basicAuth(username, password string) string {
++	return base64.StdEncoding.EncodeToString([]byte(username + ":" + password))
++}
+diff --git a/combined_refactor/proxy_test.go b/combined_refactor/proxy_test.go
+new file mode 100644
+index 0000000..b4ae8f2
+--- /dev/null
++++ b/combined_refactor/proxy_test.go
+@@ -0,0 +1,37 @@
++package main
++
++import "testing"
++
++func TestParseProxyURLSupportsSOCKS5AndHTTPConnect(t *testing.T) {
++	tests := []struct {
++		name   string
++		raw    string
++		scheme proxyScheme
++		host   string
++	}{
++		{name: "socks5", raw: "socks5://user:pass@127.0.0.1:1080", scheme: proxySOCKS5, host: "127.0.0.1:1080"},
++		{name: "socks5h", raw: "socks5h://127.0.0.1:1080", scheme: proxySOCKS5, host: "127.0.0.1:1080"},
++		{name: "http", raw: "http://127.0.0.1:8080", scheme: proxyHTTPConnect, host: "127.0.0.1:8080"},
++	}
++	for _, tc := range tests {
++		t.Run(tc.name, func(t *testing.T) {
++			cfg, err := parseProxyURL(tc.raw)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if cfg.scheme != tc.scheme || cfg.address != tc.host {
++				t.Fatalf("got scheme=%v address=%q", cfg.scheme, cfg.address)
++			}
++		})
++	}
++}
++
++func TestProxyURLEmptyMeansDirect(t *testing.T) {
++	cfg, err := parseProxyURL("")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if cfg != nil {
++		t.Fatalf("expected direct mode, got %#v", cfg)
++	}
++}

@@ -6,9 +6,9 @@
 
 - 发布前，使用原工程目录、Go 1.24.4、`go build -o <export>/controller-rebuilt .` 重建，所得 SHA256 与安装文件及运行进程的 executable **逐字节一致**：`9988caca31f73ef7189bf91d02c6f2234d265c4fd8fe70b44367aaa10bcfc826`。因此不是凭文件名猜测源码版本。
 - 安装的 `remote.py`、`remote_worker.py`、`tunnel.py` 与原工程副本逐一核对哈希。公开版再移除了真实跳板/路由地址、私人 Host 白名单及旧 GitHub token 文件路径，改用运行时配置，补充主跳板强制主机密钥校验。**公开版有这些明确修改，不宣称其二进制与生产安装包相同；这些修改没有部署到线上。** 逐文件原始/公开哈希与修改清单见 `PROVENANCE.json`。
-- 真正发流量的引擎是独立的 [PoemMisty/CFData-WEB](https://github.com/PoemMisty/CFData-WEB)。本包提供完整的 worker 生成器（生成内层 Bash 原生执行脚本）、锁/进程身份核验/取消/状态回读代码，**不包含原生引擎的 Go 源码或二进制**。
-- 只读提取的现用原生程序 buildinfo：Go 1.25.4、linux/amd64、revision `227dbf43025ca4b16f94c3ddde48307d30c52c76`、`vcs.modified=true`，SHA256 `775d67ed4307c0f96bae2681365978c0b79c41a4243877d1844f08c73bfd6d41`。已在上游核实该 revision 存在，但 dirty 修改未恢复，**不能保证上游 checkout/release 可逐字节重现现用原生程序或具有完全一致的 CLI 行为**。应自行取得兼容的引擎并核对 `-help`/所需 flags；本次没有为验证重新测速。
-- 没有复制任务历史、输入源快照、测速日志/结果、缓存、MMDB、SSH 库存、任何凭据或现网服务文件。未替上游或本控制器臆造 LICENSE；复用/分发前自行确认相应授权。
+- 真正发流量的引擎是独立的 [PoemMisty/CFData-WEB](https://github.com/PoemMisty/CFData-WEB)。本目录提供完整 worker；**内网实际原生二进制及对应源码现已另行发布为 [GitHub Release](https://github.com/fefz/ccffip/releases/tag/cfdata-native-20261202-775d67ed4307)**，安装/校验/精确重建见 [`../cfdata-native/README.md`](../cfdata-native/README.md)。二进制不混入本控制器源码目录。
+- 现用原生程序：Go 1.25.4、linux/amd64、revision `227dbf43025ca4b16f94c3ddde48307d30c52c76`、`vcs.modified=true`，SHA256 `775d67ed4307c0f96bae2681365978c0b79c41a4243877d1844f08c73bfd6d41`。**已恢复真实本地修改源码并以相同工具链独立重建，SHA256 与只读取回的内网安装文件一致**，不再是修改源码缺失。上游 checkout 本身没有这些补丁；同一 Release 附完整对应源码、实际修改补丁、依赖源码/许可证及已执行通过的重建脚本。本次只验证帮助，不重新测速。
+- 没有复制任务历史、输入源快照、测速日志/结果、运行缓存、MMDB、SSH 库存、任何凭据或现网服务文件。原生引擎遵循上游 GPL-3.0-or-later，附对应源码/原始许可证；未替本控制器臆造授权。
 
 > **写入行为必须先了解：** “Top3 结果发布”需要手动预览确认，不随测速自动发布；但当前生产逻辑中的**源文件清理会自动执行**。新手动任务成功后，v3 合约会按原生证据清理参与源文件中低于 20 Mbps 的主机、以及没有任何数值测速证据的明确下载失败主机。同一 IP 的多端口按最快数值归类，删除匹配主机的行（不是只删一个端口），可能涉及源清单内多个文件。保留这个真实行为，而不是把危险功能隐藏成“只读测速”。没有写 token 时写入失败并留下审计，不会因此变为无清理意图的任务。仅浏览/预览不会启动扫描。
 

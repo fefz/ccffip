@@ -18,11 +18,30 @@
     "go": "go1.25.4",
     "platform": "linux/amd64",
     "sha256": "775d67ed4307c0f96bae2681365978c0b79c41a4243877d1844f08c73bfd6d41",
+    "size": 8073400,
     "vcs_revision": "227dbf43025ca4b16f94c3ddde48307d30c52c76",
     "vcs_modified": true,
-    "source_included": false,
-    "binary_included": false,
-    "limitation": "Active native binary reports a dirty upstream revision. Its local modifications were not recovered; an upstream checkout is not asserted to reproduce this binary."
+    "source_included": true,
+    "binary_included_in_git_tree": false,
+    "binary_distribution": "GitHub release asset",
+    "binary_download_url": "https://github.com/fefz/ccffip/releases/download/cfdata-native-20261202-775d67ed4307/cfdata-web-linux-amd64",
+    "source_distribution": "GitHub release asset",
+    "source_download_url": "https://github.com/fefz/ccffip/releases/download/cfdata-native-20261202-775d67ed4307/cfdata-web-corresponding-source.tar.gz",
+    "license": "GPL-3.0-or-later",
+    "source_recovery": "Original successful local source edits recovered from historical tool records and applied to the exact upstream revision; history/records themselves are not distributed.",
+    "rebuild_sha256": "775d67ed4307c0f96bae2681365978c0b79c41a4243877d1844f08c73bfd6d41",
+    "byte_identical_rebuild_verified": true,
+    "rebuild_recipe": "rebuild.sh: exact revision, depth=1, original modifications, GOTOOLCHAIN=go1.25.4 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 go build -trimpath -ldflags=\"-s -w\"",
+    "help_verified_on_inner_debian": true,
+    "new_measurement_started": false,
+    "service_modified": false,
+    "running_process_executable_hash_verified": false,
+    "running_process_executable_hash_limitation": "/proc/26/exe permission denied; no security setting changes made",
+    "secret_audit": {
+      "distinct_known_runtime_secrets_compared_in_memory": 6,
+      "matches": 0,
+      "generic_pattern_exceptions": "Explicit user:pass help placeholders; upstream dependency test fixtures retain original public content"
+    }
   },
   "source_files": [
     {
@@ -276,11 +295,11 @@
     "test_worker_state.py: use runtime temporary directory for fixtures"
   ],
   "excluded": [
-    "all binaries",
+    "native binary is a separately distributed verified GitHub Release asset, not a Git tree file",
     "source_cleanup_live_test.go (GitHub-mutating integration test)",
     "all deployment/verification scripts and browser integration tests",
     "service files containing live inventory",
     "all runtime data, reports, results, logs, caches, credentials and private SSH inventory"
   ],
-  "license": "No new license asserted. Native upstream code/binary not vendored; consult upstream terms."
+  "license": "No new controller license asserted. Native engine distributed separately under upstream GPL-3.0-or-later with corresponding recovered, byte-identical-rebuild-verified source and notices."
 }

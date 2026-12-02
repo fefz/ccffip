@@ -1,0 +1,17 @@
+cfdata-web-linux-amd64: go1.25.4
+	path	cfdata
+	mod	cfdata	v0.0.0-20260624035413-227dbf43025c+dirty	
+	dep	github.com/gorilla/websocket	v1.5.3	h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
+	dep	github.com/oschwald/maxminddb-golang	v1.13.1	h1:G3wwjdN9JmIK2o/ermkHM+98oX5fS+k5MbwsmL4MRQE=
+	dep	golang.org/x/sys	v0.21.0	h1:rF+pYz3DAGSQAxAu1CbC7catZg4ebC4UIeIhKxBZvws=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=227dbf43025ca4b16f94c3ddde48307d30c52c76
+	build	vcs.time=2026-06-24T03:54:13Z
+	build	vcs.modified=true
