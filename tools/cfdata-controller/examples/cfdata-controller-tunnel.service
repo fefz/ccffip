@@ -1,0 +1,13 @@
+[Unit]
+Description=Optional CFData Quick Tunnel (does not start measurements)
+After=network-online.target
+
+[Service]
+Type=simple
+User=root
+StateDirectory=cfdata-controller-tunnel
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/cfdata-controller/tunnel.py
+Restart=on-failure
+RestartSec=30
+# No [Install] section. Do not start until authentication is verified locally.

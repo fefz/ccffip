@@ -1,0 +1,22 @@
+[Unit]
+Description=CFData manual remote controller (no measurement scheduler)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/cfdata-controller
+StateDirectory=cfdata-controller
+UMask=0077
+EnvironmentFile=/etc/cfdata-controller/controller.env
+PassEnvironment=SSHPASS GH_TOKEN
+ExecStartPre=/usr/bin/test -s /etc/cfdata-controller/password
+ExecStart=/opt/cfdata-controller/cfdata-controller-host -listen 127.0.0.1:18091 -data /var/lib/cfdata-controller
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=120
+# Optional standby credentials, independently pinned; uncomment only if configured:
+# LoadCredential=cfdata-standby-password:/etc/cfdata-controller/standby-password
+# LoadCredential=cfdata-standby-known-hosts:/etc/cfdata-controller/standby-known-hosts
+# No [Install] section: manual startup only; not enabled at boot by this sample.

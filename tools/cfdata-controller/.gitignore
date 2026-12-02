@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+/build/
+/runs/
+/verification/
+*.log
+*.csv
+*.mmdb
+.env
+.env.*
+*.token
+*known_hosts
+/password
+provision-once.json

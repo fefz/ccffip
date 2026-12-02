@@ -1,0 +1,286 @@
+{
+  "controller": {
+    "go": "go1.24.4",
+    "platform": "linux/arm64",
+    "installed_and_running_sha256": "9988caca31f73ef7189bf91d02c6f2234d265c4fd8fe70b44367aaa10bcfc826",
+    "unmodified_source_rebuild_sha256": "9988caca31f73ef7189bf91d02c6f2234d265c4fd8fe70b44367aaa10bcfc826",
+    "rebuild_command": "go build -o <export>/controller-rebuilt .",
+    "rebuild_result": "byte-identical to installed and running executable before publication sanitization",
+    "published_build_is_identical_to_production": false
+  },
+  "installed_helpers": {
+    "remote.py": "440b1a788d20ac917c7ffe8d1bc3bb01a66c69803e3c67eee35203404d4ffabf",
+    "remote_worker.py": "c96d0f3b2bc1e48228cd644fc0f6c1da4d230d359d02cb93dc3bf18b76484ff0",
+    "tunnel.py": "0d144abf66b0a0c3e24249876003b4c476db24dd2d5ac759b967cc2b31812dc1"
+  },
+  "native_engine": {
+    "upstream": "https://github.com/PoemMisty/CFData-WEB",
+    "go": "go1.25.4",
+    "platform": "linux/amd64",
+    "sha256": "775d67ed4307c0f96bae2681365978c0b79c41a4243877d1844f08c73bfd6d41",
+    "vcs_revision": "227dbf43025ca4b16f94c3ddde48307d30c52c76",
+    "vcs_modified": true,
+    "source_included": false,
+    "binary_included": false,
+    "limitation": "Active native binary reports a dirty upstream revision. Its local modifications were not recovered; an upstream checkout is not asserted to reproduce this binary."
+  },
+  "source_files": [
+    {
+      "path": "enhancements.go",
+      "production_source_sha256": "87841f63108356d0ca07222af209f2c021242042aaf8a774146a8508b131c745",
+      "published_sha256": "87841f63108356d0ca07222af209f2c021242042aaf8a774146a8508b131c745",
+      "modified_for_publication": false
+    },
+    {
+      "path": "enhancements_test.go",
+      "production_source_sha256": "f0632b8c480319d1149482b1a13ec7b1f00778249c57e8dba8385d3382b54679",
+      "published_sha256": "f0632b8c480319d1149482b1a13ec7b1f00778249c57e8dba8385d3382b54679",
+      "modified_for_publication": false
+    },
+    {
+      "path": "fallback_test.go",
+      "production_source_sha256": "3b7487f5e26b5201efa00b7e84009768504b1897a4d5e820b6582e886a360966",
+      "published_sha256": "3b7487f5e26b5201efa00b7e84009768504b1897a4d5e820b6582e886a360966",
+      "modified_for_publication": false
+    },
+    {
+      "path": "github_publish.go",
+      "production_source_sha256": "3855bf30d85b97c02e1bd58c450a8f50e7d3b1158f241c46873e7a4706e054b8",
+      "published_sha256": "3855bf30d85b97c02e1bd58c450a8f50e7d3b1158f241c46873e7a4706e054b8",
+      "modified_for_publication": false
+    },
+    {
+      "path": "main.go",
+      "production_source_sha256": "ecb18b6b7a2345e75fff64b515f4b27bdb41ab0344646de11cd51a3898411fb4",
+      "published_sha256": "ecb18b6b7a2345e75fff64b515f4b27bdb41ab0344646de11cd51a3898411fb4",
+      "modified_for_publication": false
+    },
+    {
+      "path": "main_test.go",
+      "production_source_sha256": "1514da41934de63d5cddd68bdf19a377d4cbc470f8556825e917a9811eb395d8",
+      "published_sha256": "9eedce79c137119562c8e0c9e34733d38474aca5bfcd8b2f487aa10e3baa9606",
+      "modified_for_publication": true
+    },
+    {
+      "path": "native.go",
+      "production_source_sha256": "97e176da0fa4e806298e897846f6290f429ad12069b4fb365a8998faa2578711",
+      "published_sha256": "97e176da0fa4e806298e897846f6290f429ad12069b4fb365a8998faa2578711",
+      "modified_for_publication": false
+    },
+    {
+      "path": "publish.go",
+      "production_source_sha256": "4145500cf7e750d463831a72f613dec17c888ebbec245d3dd50960c2e449c83e",
+      "published_sha256": "4145500cf7e750d463831a72f613dec17c888ebbec245d3dd50960c2e449c83e",
+      "modified_for_publication": false
+    },
+    {
+      "path": "publish_suffix_test.go",
+      "production_source_sha256": "ba1016a5bcae46df01e10ea95e6926dd4337cffe8bd3bdb133ea9cf7154b315b",
+      "published_sha256": "ba1016a5bcae46df01e10ea95e6926dd4337cffe8bd3bdb133ea9cf7154b315b",
+      "modified_for_publication": false
+    },
+    {
+      "path": "publish_targets.go",
+      "production_source_sha256": "b50d51dcc085aafb5ce17bd42a141184e7ea5d0e61cde4f470c10c5c3d61f3a8",
+      "published_sha256": "b50d51dcc085aafb5ce17bd42a141184e7ea5d0e61cde4f470c10c5c3d61f3a8",
+      "modified_for_publication": false
+    },
+    {
+      "path": "publish_targets_test.go",
+      "production_source_sha256": "0d0a020a9426f5fe03bcf240b8fb010518ae51baef17cb7e3343f471b3352e7e",
+      "published_sha256": "0d0a020a9426f5fe03bcf240b8fb010518ae51baef17cb7e3343f471b3352e7e",
+      "modified_for_publication": false
+    },
+    {
+      "path": "selection.go",
+      "production_source_sha256": "25cc562ec31983e04a0e8cef121e4d5e148666c1fb1ce8040352246686f41754",
+      "published_sha256": "25cc562ec31983e04a0e8cef121e4d5e148666c1fb1ce8040352246686f41754",
+      "modified_for_publication": false
+    },
+    {
+      "path": "server.go",
+      "production_source_sha256": "a8a51873de5e80c1b8d83cc8dcafbfb22cdd5b7c9005ed1eea90c0d9fdb2e347",
+      "published_sha256": "ea25d430833406d684ce9c6cd0cdf91bf46ff3ee4cbe4a8458f2923f5675c71e",
+      "modified_for_publication": true
+    },
+    {
+      "path": "source_cleanup.go",
+      "production_source_sha256": "1c0e885fe4aac2ba0492abb7d7398e7f41a47be7e09fd365b4c47bdce0093146",
+      "published_sha256": "1c0e885fe4aac2ba0492abb7d7398e7f41a47be7e09fd365b4c47bdce0093146",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_audit.go",
+      "production_source_sha256": "3495c4783a89f6918dd222f18a56522b3a421e1dda87b71ece7274a9df01429c",
+      "published_sha256": "3495c4783a89f6918dd222f18a56522b3a421e1dda87b71ece7274a9df01429c",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_failed_test.go",
+      "production_source_sha256": "db58f2675233c2c62cfd717be28e826c86fe74eb5e16f43d7773e6b587857334",
+      "published_sha256": "db58f2675233c2c62cfd717be28e826c86fe74eb5e16f43d7773e6b587857334",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_github.go",
+      "production_source_sha256": "1d02a84ab953636af33da1fd6841317790cbeaba7d870c0f7188644af10a854d",
+      "published_sha256": "1d02a84ab953636af33da1fd6841317790cbeaba7d870c0f7188644af10a854d",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_github_test.go",
+      "production_source_sha256": "9989a3316b207f7eb17c8dd0b7e34617b12f6c63d01df526bfaaf12bfaa0de60",
+      "published_sha256": "9989a3316b207f7eb17c8dd0b7e34617b12f6c63d01df526bfaaf12bfaa0de60",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_lifecycle.go",
+      "production_source_sha256": "15d26facf704a187946daa65f76a5759c3f340213c298ca9086b818ff51feb82",
+      "published_sha256": "15d26facf704a187946daa65f76a5759c3f340213c298ca9086b818ff51feb82",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_lifecycle_test.go",
+      "production_source_sha256": "b3ff2b72f467be5eb6495191c274eee5995798bdf0175bcb9d96866c7f05adeb",
+      "published_sha256": "575881da909e09df282a018bcac8ce115d252141862371cec8a40c34bdbf44fb",
+      "modified_for_publication": true
+    },
+    {
+      "path": "source_cleanup_test.go",
+      "production_source_sha256": "171c84b5fbc5b4b7f3d8b66d262d3699cf4636bd5c9dab1182f34ddbd66260c3",
+      "published_sha256": "171c84b5fbc5b4b7f3d8b66d262d3699cf4636bd5c9dab1182f34ddbd66260c3",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_twenty_test.go",
+      "production_source_sha256": "dee9c2879639dee1d5ad78115df4a215cbf7f7ee0ef79dc564964cb534e4c0f6",
+      "published_sha256": "dee9c2879639dee1d5ad78115df4a215cbf7f7ee0ef79dc564964cb534e4c0f6",
+      "modified_for_publication": false
+    },
+    {
+      "path": "source_cleanup_work_test.go",
+      "production_source_sha256": "f7643648e1d8f152558362b7eec07fba298cd61e61d9e70dac8ecde8d4adb45a",
+      "published_sha256": "f7643648e1d8f152558362b7eec07fba298cd61e61d9e70dac8ecde8d4adb45a",
+      "modified_for_publication": false
+    },
+    {
+      "path": "speed_limit_test.go",
+      "production_source_sha256": "e087a49ee0b844f05f05d2c25c78435fa5dcddb6794e49930421d2943b17296e",
+      "published_sha256": "e087a49ee0b844f05f05d2c25c78435fa5dcddb6794e49930421d2943b17296e",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ssh_authorization.go",
+      "production_source_sha256": "fba06d18ba128a288f8c820ed2d437330d4b32d080bc45031cbe475960dce5f5",
+      "published_sha256": "fba06d18ba128a288f8c820ed2d437330d4b32d080bc45031cbe475960dce5f5",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ssh_authorization_edges_test.go",
+      "production_source_sha256": "e8c5ce7628549afd27312d77be2713f229d284df97aac2e4d6507955c0572828",
+      "published_sha256": "e8c5ce7628549afd27312d77be2713f229d284df97aac2e4d6507955c0572828",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ssh_authorization_test.go",
+      "production_source_sha256": "693e6f5794b205cc3806092b1e7b96bb4d243e8d85e4f91dd8cf5dbf5ada4855",
+      "published_sha256": "693e6f5794b205cc3806092b1e7b96bb4d243e8d85e4f91dd8cf5dbf5ada4855",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ssh_authorization_ui_test.go",
+      "production_source_sha256": "251732373fde7f97b8caacc41fa16e9e6bd94b2d6066f22a042b8fd1407fdf29",
+      "published_sha256": "251732373fde7f97b8caacc41fa16e9e6bd94b2d6066f22a042b8fd1407fdf29",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ssh_jump.go",
+      "production_source_sha256": "b8d58c4e61a5fb666423819706e5ed1a3bb9c2bc1414deb0562b68d26286375d",
+      "published_sha256": "b8d58c4e61a5fb666423819706e5ed1a3bb9c2bc1414deb0562b68d26286375d",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ssh_jump_test.go",
+      "production_source_sha256": "7b8de54a9a39f11eaaca810f798dd3617e333ff25eb07e2bcd3cb28e137eaf68",
+      "published_sha256": "7b8de54a9a39f11eaaca810f798dd3617e333ff25eb07e2bcd3cb28e137eaf68",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ui.go",
+      "production_source_sha256": "f12140270c930d53d18344713cde61eb09a985e7473b50994da0999d3f343916",
+      "published_sha256": "f12140270c930d53d18344713cde61eb09a985e7473b50994da0999d3f343916",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ui2.go",
+      "production_source_sha256": "da0df2533e5028459f9605058e12b440f49ec6afbc1eb994b93857a881bc09a9",
+      "published_sha256": "da0df2533e5028459f9605058e12b440f49ec6afbc1eb994b93857a881bc09a9",
+      "modified_for_publication": false
+    },
+    {
+      "path": "ui_design.go",
+      "production_source_sha256": "56887f82685675d537dc76a8b187d534ca732d49976619837d9c88cd1cc948c2",
+      "published_sha256": "56887f82685675d537dc76a8b187d534ca732d49976619837d9c88cd1cc948c2",
+      "modified_for_publication": false
+    },
+    {
+      "path": "go.mod",
+      "production_source_sha256": "1c6ae7dd01ad4afc080fa21f5065e29671bd6ddb9c11f8c7d69ff97173434d1d",
+      "published_sha256": "1c6ae7dd01ad4afc080fa21f5065e29671bd6ddb9c11f8c7d69ff97173434d1d",
+      "modified_for_publication": false
+    },
+    {
+      "path": "remote.py",
+      "production_source_sha256": "440b1a788d20ac917c7ffe8d1bc3bb01a66c69803e3c67eee35203404d4ffabf",
+      "published_sha256": "2fe784a1200aa8900d1362924035caa0fc874d3fcd808eb62cedf6aca6a2a087",
+      "modified_for_publication": true
+    },
+    {
+      "path": "remote_worker.py",
+      "production_source_sha256": "c96d0f3b2bc1e48228cd644fc0f6c1da4d230d359d02cb93dc3bf18b76484ff0",
+      "published_sha256": "3678231fedf9eb32056c857630e9fbc41453fe684f38c1a27a5e4e75d18f3a8e",
+      "modified_for_publication": true
+    },
+    {
+      "path": "tunnel.py",
+      "production_source_sha256": "0d144abf66b0a0c3e24249876003b4c476db24dd2d5ac759b967cc2b31812dc1",
+      "published_sha256": "0d144abf66b0a0c3e24249876003b4c476db24dd2d5ac759b967cc2b31812dc1",
+      "modified_for_publication": false
+    },
+    {
+      "path": "test_remote_worker.py",
+      "production_source_sha256": "6412ac4942c8777246cf292ba8e74f9bb400d5495060632e05ad9992c740ae5a",
+      "published_sha256": "efa712ac6ccaf693309e320f0a939532f8b52a7aa943e7e9ca4028faf1096d76",
+      "modified_for_publication": true
+    },
+    {
+      "path": "test_worker_state.py",
+      "production_source_sha256": "26bd02263acfdc659cbdc574020cade9cd69241c280cb49a5277fca009bd2dba",
+      "published_sha256": "cd2db1a2f77e3322038f7ae439d4a00abe5b306e32ebdffc5dda149a6527f5a9",
+      "modified_for_publication": true
+    },
+    {
+      "path": "test_ssh_jump.py",
+      "production_source_sha256": "4c2bc717fb75908ccfd6cb28c19ac3af89678500dd67c390862dad99c5978ef3",
+      "published_sha256": "4c2bc717fb75908ccfd6cb28c19ac3af89678500dd67c390862dad99c5978ef3",
+      "modified_for_publication": false
+    }
+  ],
+  "sanitization": [
+    "remote.py: replace live jump/router addresses and host-key file path with runtime configuration and reserved example.invalid defaults; require pinned primary jump host keys",
+    "remote_worker.py: derive diagnostic execution_host/router from configured target",
+    "server.go: remove private Host allowlist entries and legacy on-disk GitHub token fallback; GH_TOKEN remains runtime-only",
+    "main_test.go: use loopback host instead of private fixture address",
+    "source_cleanup_lifecycle_test.go: replace historical source filename with a fixture name",
+    "test_remote_worker.py: assert configured fallback host rather than deployment address",
+    "test_worker_state.py: use runtime temporary directory for fixtures"
+  ],
+  "excluded": [
+    "all binaries",
+    "source_cleanup_live_test.go (GitHub-mutating integration test)",
+    "all deployment/verification scripts and browser integration tests",
+    "service files containing live inventory",
+    "all runtime data, reports, results, logs, caches, credentials and private SSH inventory"
+  ],
+  "license": "No new license asserted. Native upstream code/binary not vendored; consult upstream terms."
+}
