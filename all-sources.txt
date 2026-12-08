@@ -66,3 +66,8 @@ https://raw.githubusercontent.com/fefz/ccffip/main/tx_sg.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/wave_hk.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/wave_tw.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_jptxt
+https://raw.githubusercontent.com/fefz/ccffip/main/gcp_tw.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/home_measured_BKK.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/home_measured_FUK.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/home_measured_KIX.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/wave_sg.txt

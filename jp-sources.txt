@@ -20,3 +20,5 @@ https://raw.githubusercontent.com/fefz/ccffip/main/xtom_KIX.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/zouter_NRT.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/evoxt.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_jptxt
+https://raw.githubusercontent.com/fefz/ccffip/main/home_measured_FUK.txt
+https://raw.githubusercontent.com/fefz/ccffip/main/home_measured_KIX.txt
