@@ -1,5 +1,4 @@
 https://raw.githubusercontent.com/fefz/ccffip/main/xtom_sg.txt
-https://raw.githubusercontent.com/fefz/ccffip/main/datawv_sg.txt
 
 https://raw.githubusercontent.com/fefz/ccffip/main/tg_shared_sin.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_hk.txt

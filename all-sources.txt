@@ -5,8 +5,6 @@ https://raw.githubusercontent.com/fefz/ccffip/main/ali_NRT.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_TPE.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_hk.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/ali_hkg.txt
-https://raw.githubusercontent.com/fefz/ccffip/main/aws_jp.txt
-https://raw.githubusercontent.com/fefz/ccffip/main/datawv_sg.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/de_9929.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/dm_hk.txt
 https://raw.githubusercontent.com/fefz/ccffip/main/dm_sb.txt
